@@ -1,0 +1,121 @@
+<!-- src/main/resources/templates/index.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Котельные</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<h1>Панель управления котельными</h1>
+<div th:each="boiler : ${boilers}" class="boiler" th:id="'boiler-' + ${boiler.id}">
+    <h2 th:text="${boiler.name}">Название котельной</h2>
+
+    <!-- Таблица с данными -->
+    <table>
+        <tr>
+            <th>Температура подачи</th>
+            <td><span th:id="'tPod-' + ${boiler.id}" th:text="${boiler.tPod}">N/A</span> °C</td>
+        </tr>
+        <tr>
+            <th>Давление подачи</th>
+            <td><span th:id="'pPod-' + ${boiler.id}" th:text="${boiler.pPod}">N/A</span> МПа</td>
+        </tr>
+        <tr>
+            <th>Температура улицы</th>
+            <td><span th:id="'tUlica-' + ${boiler.id}" th:text="${boiler.tUlica}">N/A</span> °C</td>
+        </tr>
+        <tr>
+            <th>Плановая температура</th>
+            <td><span th:id="'tPlan-' + ${boiler.id}" th:text="${boiler.tPlan}">N/A</span> °C</td>
+        </tr>
+        <tr>
+            <th>Температура аварии</th>
+            <td>
+            <span th:id="'tAlarm-' + ${boiler.id}"
+               th:text="${#numbers.formatDecimal(boiler.tAlarm, 1, 1)}">N/A</span> °C
+            </td>
+        </tr>
+    </table>
+
+    <!-- Форма для изменения TPlan -->
+    <button th:id="'minusTPlan-' + ${boiler.id}"
+            th:onclick="'adjustTPlan(' + ${boiler.id} + ', -3)'">
+        Уменьшить TPlan
+    </button>
+
+    <button th:id="'plusTPlan-' + ${boiler.id}"
+            th:onclick="'adjustTPlan(' + ${boiler.id} + ', 3)'">
+        Увеличить TPlan
+    </button>
+
+    <button th:id="'minusTAlarm-' + ${boiler.id}"
+            th:onclick="'adjustTAlarm(' + ${boiler.id} + ', -3)'">
+        Уменьшить TAlarm
+    </button>
+
+    <button th:id="'plusTAlarm-' + ${boiler.id}"
+            th:onclick="'adjustTAlarm(' + ${boiler.id} + ', 3)'">
+        Увеличить TAlarm
+    </button>
+</div>
+
+<!-- JavaScript для обновления данных -->
+<script>
+    // Функция для изменения TPlan (AJAX)
+    function adjustTPlan(boilerId, adjustment) {
+        const formData = new FormData();
+        formData.append('id', boilerId);
+        formData.append('adjustment', adjustment);
+
+        fetch('/boiler/updateTPlan', {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => response.text())
+            .then(result => {
+                console.log('Ответ сервера:', result);
+                // Можно вызвать updateBoilerData(), чтобы сразу подтянуть свежие данные
+                // updateBoilerData();
+            })
+            .catch(error => console.error('Ошибка при отправке:', error));
+    }
+
+    // Функция для изменения TAlarm (AJAX)
+    function adjustTAlarm(boilerId, adjustment) {
+        const formData = new FormData();
+        formData.append('id', boilerId);
+        formData.append('adjustment', adjustment);
+
+        fetch('/boiler/updateTAlarm', {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => response.text())
+            .then(result => {
+                console.log('Ответ сервера:', result);
+                // updateBoilerData(); // аналогично, если нужно обновить UI
+            })
+            .catch(error => console.error('Ошибка при отправке:', error));
+    }
+    function updateBoilerData() {
+        fetch('/api/boilers')
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(boiler => {
+                    document.getElementById('tPod-' + boiler.id).innerText = boiler.tPod;
+                    document.getElementById('pPod-' + boiler.id).innerText = boiler.pPod;
+                    document.getElementById('tUlica-' + boiler.id).innerText = boiler.tUlica;
+                    document.getElementById('tPlan-' + boiler.id).innerText = boiler.tPlan;
+                    document.getElementById('tAlarm-' + boiler.id).innerText = parseFloat(boiler.tAlarm).toFixed(1);
+                    // Обновите другие элементы по мере необходимости
+                });
+            })
+            .catch(error => console.error('Ошибка при обновлении данных:', error));
+    }
+
+    // Запускаем обновление каждые 3 секунды
+    setInterval(updateBoilerData, 3000);
+</script>
+</body>
+</html>

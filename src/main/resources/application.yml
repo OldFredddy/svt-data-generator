@@ -1,0 +1,90 @@
+# application.yml
+jwt:
+  secret:     5oSzUxaiDQf7nnh7E2hkDpFxlHUV9NcmObZBJkMLQ7w=
+  expiration: 86400
+boilers:
+  setParamsUrl: http://localhost:8080/setBoilersParams
+
+  testgen:
+    # период шедула (мс). Можно менять на лету через конфиг.
+    period-ms: 3000
+
+    # поведение lastValueChangedTime, когда значения не менялись
+    lastValueChangedBackMs:
+      min: 10000
+      max: 30000
+
+    # вероятность статусов (в процентах)
+    isOk:
+      # вероятность получить isOk=2 (ошибка); оставшееся — isOk=1
+      prob2: 70
+
+    tUlica:
+      min: 14.0
+      max: 24.0
+      scale: 2
+
+    tPod:
+      min: 13.0
+      max: 50.0
+      zeroProb: 15          # шанс отдать "0"
+      scale: 2
+
+    pPod:
+      min: 0.05
+      max: 0.5
+      zeroProb: 20
+      scale: 2
+
+      # особый кейс с «аномальным» давлением (как у id=5 в примере)
+      anomaly:
+        enabled: true
+        id: 5
+        min: 90.0
+        max: 100.0
+        scale: 1
+
+    tPlan:
+      zeroProb: 10
+      followTPodProb: 60    # шанс «равно tPod»
+      min: 40.0
+      max: 55.0
+      scale: 0               # округляем до целого
+
+    tAlarm:
+      min: 34.5
+      max: 53.5
+      scale: 5
+
+    # фиксированные значения по индексам (14 элементов)
+    pPodLowFixed:
+      - "0.3"  # id=0
+      - "0.3"
+      - "0.2"
+      - "0.3"
+      - "0.12"
+      - "0.3"
+      - "0.05"
+      - "0.32"
+      - "0.3"
+      - "0.32"
+      - "0.32"
+      - "0.32"
+      - "0.05"
+      - "0.22"
+
+    pPodHighFixed:
+      - "0.5"  # id=0
+      - "0.5"
+      - "0.43"
+      - "0.5"
+      - "0.35"
+      - "0.35"
+      - "0.5"
+      - "0.5"
+      - "0.5"
+      - "0.5"
+      - "0.5"
+      - "0.5"
+      - "0.5"
+      - "0.53"
